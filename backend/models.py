@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 from uuid import uuid4
 
@@ -21,7 +21,7 @@ class ProxyResponse(BaseModel):
     headers: Dict[str, str]
     body: Any
     elapsed_ms: float
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     request: ProxyRequest
 
 
@@ -29,7 +29,7 @@ class CollectionItem(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid4()))
     name: str
     request: ProxyRequest
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class CollectionCreate(BaseModel):

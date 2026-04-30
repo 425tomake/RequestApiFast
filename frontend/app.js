@@ -120,7 +120,8 @@ function escHtml(str) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 // ── Status chip styling ───────────────────────────────────────
@@ -240,16 +241,19 @@ function renderHistory(items) {
     historyList.innerHTML = '<p class="sidebar-empty">No history yet.<br/>Send a request to get started.</p>';
     return;
   }
-  historyList.innerHTML = items.map(item => `
-    <div class="sidebar-item" data-id="${item.id}" title="${escHtml(item.request.url)}">
-      <span class="method-badge badge-${item.request.method}">${item.request.method}</span>
+  historyList.innerHTML = '';
+  items.forEach((item, i) => {
+    const el = document.createElement('div');
+    el.className = 'sidebar-item';
+    el.setAttribute('data-id', item.id);
+    el.setAttribute('title', item.request.url);
+    el.innerHTML = `
+      <span class="method-badge badge-${escHtml(item.request.method)}">${escHtml(item.request.method)}</span>
       <span class="item-url">${escHtml(shortUrl(item.request.url))}</span>
-      <span class="status-chip ${statusClass(item.status_code)}" style="font-size:0.65rem;padding:0.1rem 0.35rem">${item.status_code}</span>
-    </div>
-  `).join('');
-
-  historyList.querySelectorAll('.sidebar-item').forEach((el, i) => {
-    el.addEventListener('click', () => loadRequest(items[i].request));
+      <span class="status-chip ${statusClass(item.status_code)}" style="font-size:0.65rem;padding:0.1rem 0.35rem">${escHtml(String(item.status_code))}</span>
+    `;
+    el.addEventListener('click', () => loadRequest(item.request));
+    historyList.appendChild(el);
   });
 }
 
@@ -304,28 +308,28 @@ function renderCollections(items) {
     collectionsList.innerHTML = '<p class="sidebar-empty">No saved requests.<br/>Send a request and save it below.</p>';
     return;
   }
-  collectionsList.innerHTML = items.map(item => `
-    <div class="sidebar-item" data-id="${item.id}">
-      <span class="method-badge badge-${item.request.method}">${item.request.method}</span>
+  collectionsList.innerHTML = '';
+  items.forEach((item, i) => {
+    const el = document.createElement('div');
+    el.className = 'sidebar-item';
+    el.setAttribute('data-id', item.id);
+    el.innerHTML = `
+      <span class="method-badge badge-${escHtml(item.request.method)}">${escHtml(item.request.method)}</span>
       <span class="item-name">${escHtml(item.name)}</span>
-      <button class="delete-btn" data-id="${item.id}" title="Delete">×</button>
-    </div>
-  `).join('');
-
-  collectionsList.querySelectorAll('.sidebar-item').forEach((el, i) => {
+      <button class="delete-btn" title="Delete">×</button>
+    `;
+    el.querySelector('.delete-btn').setAttribute('data-id', item.id);
     el.addEventListener('click', e => {
       if (e.target.classList.contains('delete-btn')) return;
-      loadRequest(items[i].request);
+      loadRequest(item.request);
     });
-  });
-
-  collectionsList.querySelectorAll('.delete-btn').forEach(btn => {
-    btn.addEventListener('click', async e => {
+    el.querySelector('.delete-btn').addEventListener('click', async e => {
       e.stopPropagation();
-      await fetch(`${API_BASE}/collections/${btn.dataset.id}`, { method: 'DELETE' });
+      await fetch(`${API_BASE}/collections/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
       toast('Removed from collections.', 'info');
       loadCollections();
     });
+    collectionsList.appendChild(el);
   });
 }
 

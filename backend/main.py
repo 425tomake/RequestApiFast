@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import ipaddress
 import time
 from collections import deque
 from typing import Any, Deque, Dict, List
+from urllib.parse import urlparse
 
 import httpx
 from fastapi import FastAPI, HTTPException, status
@@ -41,10 +43,22 @@ app.add_middleware(
 MAX_HISTORY = 100
 _history: Deque[ProxyResponse] = deque(maxlen=MAX_HISTORY)
 _collections: Dict[str, CollectionItem] = {}
+def _is_private_host(url: str) -> bool:
+    """Return True if the URL resolves to a private/loopback/reserved address."""
+    try:
+        parsed = urlparse(url)
+        host = parsed.hostname or ""
+        # Reject obvious loopback/internal hostnames
+        if host.lower() in ("localhost", "0.0.0.0"):
+            return True
+        addr = ipaddress.ip_address(host)
+        return addr.is_private or addr.is_loopback or addr.is_reserved or addr.is_link_local
+    except ValueError:
+        # Not an IP address — hostname-based URLs are allowed
+        return False
 
-# ---------------------------------------------------------------------------
-# Routes
-# ---------------------------------------------------------------------------
+
+
 
 
 @app.get("/", tags=["meta"])
@@ -67,6 +81,12 @@ async def proxy(req: ProxyRequest) -> ProxyResponse:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=f"Method '{method}' is not allowed. Choose from: {', '.join(sorted(allowed_methods))}",
+        )
+
+    if _is_private_host(req.url):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Requests to private or loopback addresses are not allowed.",
         )
 
     try:
