@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RequestApiFast — API Testing Tool</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<header>
+  <div class="logo">⚡ <span>Request</span>ApiFast</div>
+</header>
+
+<!-- ===== Layout ===== -->
+<div class="layout">
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-tabs">
+      <button class="sidebar-tab active" data-panel="history">History</button>
+      <button class="sidebar-tab" data-panel="collections">Collections</button>
+    </div>
+
+    <!-- History Panel -->
+    <div class="sidebar-panel active" id="panel-history">
+      <div class="sidebar-list" id="history-list">
+        <p class="sidebar-empty">No history yet.<br/>Send a request to get started.</p>
+      </div>
+      <div style="padding:0.5rem;border-top:1px solid var(--border)">
+        <button class="btn btn-ghost" style="width:100%;font-size:0.78rem" id="clear-history-btn">Clear history</button>
+      </div>
+    </div>
+
+    <!-- Collections Panel -->
+    <div class="sidebar-panel" id="panel-collections">
+      <div class="sidebar-list" id="collections-list">
+        <p class="sidebar-empty">No saved requests.<br/>Send a request and save it below.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== Main area ===== -->
+  <main class="main">
+
+    <!-- Request URL bar -->
+    <div class="request-bar">
+      <select id="method-select">
+        <option value="GET">GET</option>
+        <option value="POST">POST</option>
+        <option value="PUT">PUT</option>
+        <option value="PATCH">PATCH</option>
+        <option value="DELETE">DELETE</option>
+        <option value="HEAD">HEAD</option>
+        <option value="OPTIONS">OPTIONS</option>
+      </select>
+      <input id="url-input" type="url" placeholder="https://api.example.com/v1/users" autocomplete="off" spellcheck="false" />
+      <button class="btn btn-primary" id="send-btn">Send</button>
+    </div>
+
+    <!-- Request config tabs -->
+    <div class="request-config">
+      <div class="config-tabs">
+        <button class="config-tab active" data-tab="params">Params</button>
+        <button class="config-tab" data-tab="headers">Headers</button>
+        <button class="config-tab" data-tab="body">Body</button>
+      </div>
+
+      <div class="config-panel active" id="tab-params">
+        <div class="kv-editor" id="params-editor"></div>
+        <button class="add-row-btn" data-target="params-editor">+ Add parameter</button>
+      </div>
+
+      <div class="config-panel" id="tab-headers">
+        <div class="kv-editor" id="headers-editor"></div>
+        <button class="add-row-btn" data-target="headers-editor">+ Add header</button>
+      </div>
+
+      <div class="config-panel" id="tab-body">
+        <textarea id="body-editor" placeholder='{"key": "value"}'></textarea>
+      </div>
+    </div>
+
+    <!-- Save to collection row -->
+    <div class="save-row">
+      <input id="save-name" type="text" placeholder="Request name…" autocomplete="off" />
+      <button class="btn btn-ghost" id="save-btn" style="font-size:0.82rem">💾 Save to Collection</button>
+    </div>
+
+    <!-- Response panel -->
+    <div class="response-panel">
+      <div class="response-toolbar">
+        <h3>Response</h3>
+        <span id="status-chip" class="status-chip" style="display:none"></span>
+        <span id="elapsed-chip" class="elapsed-chip" style="display:none"></span>
+        <div class="resp-tabs">
+          <button class="resp-tab active" data-resp="body">Body</button>
+          <button class="resp-tab" data-resp="headers">Headers</button>
+        </div>
+      </div>
+
+      <div class="response-body">
+        <div id="placeholder" class="placeholder">
+          <div class="icon">🚀</div>
+          <p>Enter a URL and hit <strong>Send</strong></p>
+        </div>
+        <pre id="response-content" style="display:none"></pre>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
